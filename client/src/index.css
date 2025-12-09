@@ -1,0 +1,205 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #1e3a8a;
+  --color-secondary: #3b82f6;
+  --color-accent: #f59e0b;
+  --color-bg-dark: #0f172a;
+  --color-bg-card: #1e293b;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  min-height: 100vh;
+  color: #f1f5f9;
+}
+
+/* 스크롤바 스타일 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1e293b;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* 애니메이션 */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.5); }
+  50% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.8); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* 카드 스타일 */
+.glass-card {
+  background: rgba(30, 41, 59, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(71, 85, 105, 0.3);
+  border-radius: 16px;
+}
+
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+/* 버튼 스타일 */
+.btn-primary {
+  @apply px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 
+         text-white font-semibold rounded-xl shadow-lg shadow-blue-500/25 
+         transition-all duration-300 hover:shadow-blue-500/40 hover:-translate-y-0.5;
+}
+
+.btn-secondary {
+  @apply px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-medium rounded-xl 
+         border border-slate-600 hover:border-slate-500 transition-all duration-300;
+}
+
+.btn-danger {
+  @apply px-6 py-3 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 
+         text-white font-semibold rounded-xl transition-all duration-300;
+}
+
+/* 입력 필드 스타일 */
+.input-field {
+  @apply w-full px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl 
+         text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 
+         focus:ring-2 focus:ring-blue-500/20 transition-all duration-300;
+}
+
+.input-label {
+  @apply block text-sm font-medium text-slate-300 mb-2;
+}
+
+/* 테이블 스타일 */
+.table-container {
+  @apply overflow-x-auto rounded-xl border border-slate-700;
+}
+
+.table-header {
+  @apply bg-slate-800/80 text-slate-300 text-sm font-semibold uppercase tracking-wider;
+}
+
+.table-row {
+  @apply border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors;
+}
+
+.table-cell {
+  @apply px-6 py-4 text-sm;
+}
+
+/* 그라데이션 텍스트 */
+.gradient-text {
+  @apply bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-500 bg-clip-text text-transparent;
+}
+
+/* D-day 카운터 */
+.dday-counter {
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  box-shadow: 0 10px 40px rgba(59, 130, 246, 0.3);
+}
+
+/* 상태 배지 */
+.badge {
+  @apply px-3 py-1 text-xs font-semibold rounded-full;
+}
+
+.badge-success {
+  @apply bg-emerald-500/20 text-emerald-400 border border-emerald-500/30;
+}
+
+.badge-warning {
+  @apply bg-amber-500/20 text-amber-400 border border-amber-500/30;
+}
+
+.badge-danger {
+  @apply bg-red-500/20 text-red-400 border border-red-500/30;
+}
+
+.badge-info {
+  @apply bg-blue-500/20 text-blue-400 border border-blue-500/30;
+}
+
+/* 차트 컨테이너 */
+.chart-container {
+  @apply p-6 glass-card;
+}
+
+/* 네비게이션 아이템 */
+.nav-item {
+  @apply flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 
+         hover:text-white hover:bg-slate-700/50 transition-all duration-300;
+}
+
+.nav-item.active {
+  @apply text-white bg-gradient-to-r from-blue-600/20 to-blue-700/20 
+         border-l-4 border-blue-500;
+}
+
+/* 로딩 스피너 */
+.spinner {
+  @apply w-8 h-8 border-4 border-slate-600 border-t-blue-500 rounded-full animate-spin;
+}
+
+/* 선택 드롭다운 */
+.select-field {
+  @apply w-full px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl 
+         text-white focus:outline-none focus:border-blue-500 
+         focus:ring-2 focus:ring-blue-500/20 transition-all duration-300
+         appearance-none cursor-pointer;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+}
+

@@ -1,0 +1,343 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./election.db"
+}
+
+// 캠페인 정보
+model Campaign {
+  id          String   @id @default(cuid())
+  name        String
+  candidate   String
+  party       String?
+  region      String
+  electionType String  // 시장, 도지사, 구청장, 시의원, 구의원 등
+  electionDate DateTime
+  slogan      String?
+  description String?
+  status      String   @default("preparing") // preparing, active, completed
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  schedules     Schedule[]
+  voters        VoterSegment[]
+  budgets       Budget[]
+  volunteers    Volunteer[]
+  pledges       Pledge[]
+  pollResults   PollResult[]
+  aiConversations AIConversation[]
+  strategies    Strategy[]
+  milestones    Milestone[]
+  teams         Team[]
+  members       OrganizationMember[]
+  contents      Content[]
+  complianceChecks ComplianceCheck[]
+  complianceChecklists ComplianceChecklist[]
+}
+
+// 일정 관리
+model Schedule {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  location    String?
+  startTime   DateTime
+  endTime     DateTime?
+  type        String   // rally, meeting, media, deadline, etc
+  status      String   @default("scheduled") // scheduled, completed, cancelled
+  priority    String   @default("medium") // low, medium, high, critical
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 유권자 세그먼트
+model VoterSegment {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  name        String
+  region      String
+  ageGroup    String?  // 20대, 30대, 40대, 50대, 60대이상
+  gender      String?  // male, female, all
+  population  Int
+  supportRate Float?
+  keyIssues   String?  // JSON array of issues
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 예산 관리
+model Budget {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  category    String   // 인건비, 홍보비, 행사비, 사무실비, 기타
+  item        String
+  planned     Float
+  spent       Float    @default(0)
+  description String?
+  date        DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 자원봉사자
+model Volunteer {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  name        String
+  phone       String?
+  email       String?
+  region      String?
+  skills      String?  // JSON array
+  availability String? // JSON array of available times
+  status      String   @default("active") // active, inactive
+  joinedAt    DateTime @default(now())
+  notes       String?
+  activities  VolunteerActivity[]
+}
+
+// 자원봉사 활동 기록
+model VolunteerActivity {
+  id          String   @id @default(cuid())
+  volunteerId String
+  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  activity    String
+  date        DateTime
+  hours       Float
+  location    String?
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+// 공약
+model Pledge {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  title       String
+  category    String   // 경제, 복지, 교육, 환경, 문화, 안전, 교통 등
+  summary     String
+  details     String?
+  targetGroup String?
+  priority    Int      @default(0)
+  status      String   @default("draft") // draft, published
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 여론조사 결과
+model PollResult {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  pollDate    DateTime
+  source      String   // 조사기관
+  supportRate Float
+  competitor1Name String?
+  competitor1Rate Float?
+  competitor2Name String?
+  competitor2Rate Float?
+  undecided   Float?
+  sampleSize  Int?
+  marginError Float?
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+// AI 대화 기록
+model AIConversation {
+  id          String   @id @default(cuid())
+  campaignId  String?
+  campaign    Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  type        String   // strategy, poll_analysis, pledge, opponent, speech
+  userMessage String
+  aiResponse  String
+  createdAt   DateTime @default(now())
+}
+
+// 시스템 설정
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
+
+// ============================================
+// 선거 기획 및 조직 관리 기능
+// ============================================
+
+// 선거 전략 문서
+model Strategy {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  title       String
+  category    String   // vision, positioning, messaging, targeting, tactics
+  content     String   // 마크다운 형식
+  priority    Int      @default(0)
+  status      String   @default("draft") // draft, review, approved
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 캠페인 마일스톤
+model Milestone {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  dueDate     DateTime
+  status      String   @default("pending") // pending, in_progress, completed, delayed
+  progress    Int      @default(0) // 0-100
+  category    String   // preparation, campaign, election, post
+  assignedTo  String?  // 담당자
+  priority    String   @default("medium") // low, medium, high, critical
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 조직 팀
+model Team {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  color       String?  // 팀 색상
+  leaderId    String?  // 팀장 ID
+  members     OrganizationMember[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 조직 구성원
+model OrganizationMember {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  teamId      String?
+  team        Team?    @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  name        String
+  role        String   // 역할 (본부장, 실장, 팀장, 팀원 등)
+  title       String?  // 직책
+  phone       String?
+  email       String?
+  department  String?  // 부서
+  responsibilities String? // JSON array - 담당 업무
+  photo       String?  // 프로필 사진 URL
+  isLeader    Boolean  @default(false)
+  status      String   @default("active") // active, inactive
+  joinedAt    DateTime @default(now())
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 콘텐츠 (홍보물, 연설문, 보도자료 등)
+model Content {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  title       String
+  type        String   // speech, press_release, social_media, poster, leaflet, video_script
+  category    String?  // 분류
+  content     String   // 본문 내용
+  targetAudience String? // 대상 청중
+  channel     String?  // 배포 채널
+  scheduledAt DateTime? // 배포 예정일
+  publishedAt DateTime? // 실제 배포일
+  status      String   @default("draft") // draft, review, approved, published
+  tags        String?  // JSON array of tags
+  attachments String?  // JSON array of file URLs
+  performance String?  // JSON - 성과 지표 (조회수, 반응 등)
+  createdBy   String?  // 작성자
+  approvedBy  String?  // 승인자
+  version     Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 콘텐츠 템플릿
+model ContentTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  type        String   // speech, press_release, social_media, poster, leaflet
+  description String?
+  template    String   // 템플릿 내용 (변수 포함)
+  variables   String?  // JSON array - 사용 가능한 변수 목록
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ============================================
+// 선거법 준수 검증 기능
+// ============================================
+
+// 선거법 규칙 정의
+model ComplianceRule {
+  id            String   @id @default(cuid())
+  code          String   @unique // 규칙 코드 (예: BUDGET_LIMIT, CAMPAIGN_PERIOD)
+  name          String   // 규칙 이름
+  category      String   // budget, period, activity, donation, publicity
+  description   String   // 상세 설명
+  lawReference  String?  // 관련 법조항 (예: 공직선거법 제121조)
+  electionType  String?  // 적용 선거 유형 (null이면 전체)
+  threshold     Float?   // 기준값 (금액, 일수 등)
+  unit          String?  // 단위 (won, day, count 등)
+  severity      String   @default("warning") // info, warning, critical
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  checks        ComplianceCheck[]
+}
+
+// 캠페인별 준수 검증 기록
+model ComplianceCheck {
+  id            String   @id @default(cuid())
+  campaignId    String
+  campaign      Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  ruleId        String
+  rule          ComplianceRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  status        String   @default("pending") // pending, pass, warning, violation
+  currentValue  Float?   // 현재 값
+  threshold     Float?   // 기준 값
+  percentage    Float?   // 달성률/초과율
+  details       String?  // JSON - 상세 정보
+  checkedAt     DateTime @default(now())
+  resolvedAt    DateTime?
+  resolvedBy    String?
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// 선거법 준수 체크리스트
+model ComplianceChecklist {
+  id            String   @id @default(cuid())
+  campaignId    String
+  campaign      Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  category      String   // registration, finance, campaign, publicity, election_day
+  item          String   // 체크 항목
+  description   String?  // 설명
+  lawReference  String?  // 관련 법조항
+  dueDate       DateTime? // 기한
+  isCompleted   Boolean  @default(false)
+  completedAt   DateTime?
+  completedBy   String?
+  evidence      String?  // JSON - 증빙 자료
+  notes         String?
+  priority      String   @default("medium") // low, medium, high, critical
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+

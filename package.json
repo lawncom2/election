@@ -1,0 +1,99 @@
+{
+  "name": "election-campaign-manager",
+  "version": "1.0.0",
+  "description": "2026년 지방선거 캠페인 관리 시스템",
+  "private": true,
+  "main": "dist/electron/main.js",
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:client": "npm run dev --workspace=client",
+    "dev:server": "npm run dev --workspace=server",
+    "dev:electron": "concurrently \"npm run dev:server\" \"npm run dev:client\" \"npx wait-on http://localhost:5173 && npm run electron:dev\"",
+    "electron:dev": "cross-env NODE_ENV=development electron dist/electron/main.js",
+    "electron:build": "tsc -p electron/tsconfig.json",
+    "electron:start": "electron dist/electron/main.js",
+    "build": "npm run build --workspace=client && npm run build --workspace=server",
+    "build:all": "npm run electron:build && npm run build",
+    "package": "npm run build:all && electron-builder",
+    "package:win": "npm run build:all && electron-builder --win",
+    "package:mac": "npm run build:all && electron-builder --mac",
+    "package:linux": "npm run build:all && electron-builder --linux",
+    "db:push": "npm run db:push --workspace=server",
+    "db:seed": "npm run db:seed --workspace=server",
+    "setup": "npm install && npm run db:push && npm run db:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
+    "electron": "^28.1.0",
+    "electron-builder": "^24.9.1",
+    "wait-on": "^7.2.0",
+    "typescript": "^5.6.3"
+  },
+  "build": {
+    "appId": "com.election.campaign-manager",
+    "productName": "선거캠페인관리",
+    "copyright": "Copyright © 2024",
+    "directories": {
+      "buildResources": "assets",
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "client/dist/**/*",
+      "server/dist/**/*",
+      "server/prisma/**/*",
+      "server/node_modules/.prisma/**/*",
+      "node_modules/**/*",
+      "!node_modules/**/node_modules/**"
+    ],
+    "extraResources": [
+      {
+        "from": "server/prisma",
+        "to": "prisma"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "mac": {
+      "target": ["dmg", "zip"],
+      "icon": "assets/icon.icns",
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "icon": "assets/icon.png",
+      "category": "Office"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "선거캠페인관리"
+    }
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
